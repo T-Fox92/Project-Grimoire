@@ -41,3 +41,6 @@ Thumbs.db
 
 # Player save files
 saves/
+
+# User-generated content submissions
+pending_submissions/

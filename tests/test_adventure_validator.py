@@ -1,18 +1,65 @@
-
 from SubmissionValidation.AdventureValidator import AdventureValidator
 
 
 def test_valid_adventure():
-    validator = AdventureValidator()
-
     adventure_data = {
-        "title": "The Lost Temple",
-        "description": "Explore an ancient temple."
+        "title": "Forgotten Forest",
+        "description": "An ancient forest.",
+        "starting_scene_id": "scene_1",
+        "scenes": [
+            {
+                "scene_id": "scene_1",
+                "name": "Forest Entrance",
+                "description": "The entrance to the forest.",
+                "connections": ["scene_2"]
+            },
+            {
+                "scene_id": "scene_2",
+                "name": "Ancient Ruins",
+                "description": "Old ruins covered in moss.",
+                "connections": ["scene_1"]
+            }
+        ]
     }
 
+    validator = AdventureValidator()
+
+    assert validator.validate_adventure(adventure_data) == []
+
+
+def test_adventure_requires_starting_scene():
+    adventure_data = {
+        "title": "Forgotten Forest",
+        "description": "An ancient forest.",
+        "starting_scene_id": None,
+        "scenes": [
+            {
+                "scene_id": "scene_1",
+                "name": "Forest Entrance",
+                "description": "The entrance to the forest.",
+                "connections": []
+            }
+        ]
+    }
+
+    validator = AdventureValidator()
     errors = validator.validate_adventure(adventure_data)
 
-    assert errors == []
+    assert "A starting scene must be selected." in errors
+
+
+def test_adventure_requires_scenes():
+    adventure_data = {
+        "title": "Forgotten Forest",
+        "description": "An ancient forest.",
+        "starting_scene_id": None,
+        "scenes": []
+    }
+
+    validator = AdventureValidator()
+    errors = validator.validate_adventure(adventure_data)
+
+    assert "An adventure must contain at least one scene." in errors
 
 
 def test_missing_title():
@@ -20,7 +67,16 @@ def test_missing_title():
 
     adventure_data = {
         "title": "",
-        "description": "Explore an ancient temple."
+        "description": "An ancient forest.",
+        "starting_scene_id": "scene_1",
+        "scenes": [
+            {
+                "scene_id": "scene_1",
+                "name": "Forest Entrance",
+                "description": "The entrance to the forest.",
+                "connections": []
+            }
+        ]
     }
 
     errors = validator.validate_adventure(adventure_data)
@@ -32,8 +88,17 @@ def test_missing_description():
     validator = AdventureValidator()
 
     adventure_data = {
-        "title": "The Lost Temple",
-        "description": ""
+        "title": "Forgotten Forest",
+        "description": "",
+        "starting_scene_id": "scene_1",
+        "scenes": [
+            {
+                "scene_id": "scene_1",
+                "name": "Forest Entrance",
+                "description": "The entrance to the forest.",
+                "connections": []
+            }
+        ]
     }
 
     errors = validator.validate_adventure(adventure_data)
