@@ -1,6 +1,11 @@
+import uuid
+
+
 class Adventure:
 
     def __init__ (self, title, description):
+        # ID initializer for areas
+        self.area_id = f"area_{uuid.uuid4 ().hex}"
         self.title = title
         self.description = description
         self.scenes = []
@@ -17,3 +22,28 @@ class Adventure:
             raise ValueError ("Starting scene must belong to this adventure.")
 
         self.starting_scene = scene
+
+    # Serialization for adventures
+    def to_dict (self):
+        return {
+            "area_id": self.area_id,
+            "title": self.title,
+            "description": self.description,
+            "starting_scene_id": (
+                self.starting_scene.scene_id
+                if self.starting_scene else None
+            ),
+            "scenes": [
+                {
+                    "scene_id": scene.scene_id,
+                    "name": scene.name,
+                    "description": scene.description,
+                    "connections": [
+                        connection.scene_id
+                        for connection in scene.connections
+                    ]
+                }
+                for scene in self.scenes
+            ]
+        }
+
